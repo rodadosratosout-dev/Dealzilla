@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dealzilla — Caça os melhores preços</title>
+<meta name="description" content="Extensão de browser que vigia preços em lojas online portuguesas e avisa quando baixam. Grátis, sem conta, com alertas no Telegram."/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --green: #2563eb;
+    --green-light: #dbeafe;
+    --text: #0a0a0a;
+    --muted: #888;
+    --border: #dde4ef;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(247,246,242,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px; font-weight: 500;
+    letter-spacing: -0.5px;
+    text-decoration: none; color: var(--text);
+  }
+  .nav-logo span { color: #2563eb; }
+  .nav-cta {
+    background: var(--text); color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.5px;
+    padding: 9px 20px; border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .nav-cta:hover { background: var(--green); }
+
+  /* HERO */
+  .hero {
+    max-width: 860px; margin: 0 auto;
+    padding: 100px 40px 80px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .hero-left {}
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--green-light);
+    color: #2563eb;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; font-weight: 500;
+    padding: 5px 12px; border-radius: 20px;
+    margin-bottom: 28px;
+  }
+  .hero-badge::before { content: ''; width: 6px; height: 6px; background: #2563eb; border-radius: 50%; }
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(40px, 5vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+  h1 em { font-style: italic; color: #2563eb; }
+  .hero-sub {
+    font-size: 17px; color: #555;
+    line-height: 1.65; margin-bottom: 36px;
+    max-width: 400px;
+  }
+  .hero-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--text); color: #fff;
+    font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500;
+    padding: 13px 28px; border-radius: 10px;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-primary:hover { background: var(--green); transform: translateY(-1px); }
+  .btn-ghost {
+    color: var(--muted); font-size: 13px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-ghost:hover { color: var(--text); }
+
+  /* HERO CARD */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.07);
+  }
+  .card-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .card-store {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .card-badge {
+    background: #dbeafe; color: #2563eb;
+    font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .card-name {
+    font-size: 14px; font-weight: 500; color: var(--text);
+    margin-bottom: 16px; line-height: 1.4;
+  }
+  .card-prices {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px;
+  }
+  .card-price-now {
+    font-family: 'DM Mono', monospace; font-size: 28px; font-weight: 500;
+    color: #2563eb;
+  }
+  .card-price-was {
+    font-family: 'DM Mono', monospace; font-size: 14px;
+    color: var(--muted); text-decoration: line-through;
+  }
+  .card-drop {
+    background: #2563eb; color: #fff;
+    font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 6px; margin-left: auto;
+  }
+  .card-bar-wrap {
+    height: 4px; background: #f0f0ee; border-radius: 2px; margin-bottom: 16px; overflow: hidden;
+  }
+  .card-bar { height: 100%; width: 72%; background: #2563eb; border-radius: 2px; }
+  .card-score {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted);
+  }
+  .card-score strong { color: #2563eb; }
+  .card-notify {
+    margin-top: 16px; padding: 10px 14px;
+    background: #eff6ff; border-radius: 10px;
+    font-size: 12px; color: #1e40af;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* STORES */
+  .stores-bar {
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 20px 40px;
+    display: flex; align-items: center; gap: 16px;
+    overflow: hidden;
+  }
+  .stores-label { font-size: 11px; color: var(--muted); white-space: nowrap; margin-right: 8px; }
+  .store-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+    padding: 5px 14px; border-radius: 20px; white-space: nowrap;
+  }
+
+  /* FEATURES */
+  .features {
+    max-width: 860px; margin: 0 auto;
+    padding: 100px 40px;
+  }
+  .section-label {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: #2563eb;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: 'Instrument Serif', serif;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.1; letter-spacing: -0.5px;
+    margin-bottom: 56px;
+  }
+  .section-title em { font-style: italic; color: #2563eb; }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px;
+  }
+  .feature {
+    background: var(--surface); padding: 32px 28px;
+    border: 1px solid var(--border);
+  }
+  .feature:first-child { border-radius: 16px 0 0 0; }
+  .feature:nth-child(3) { border-radius: 0 16px 0 0; }
+  .feature:nth-child(4) { border-radius: 0 0 0 16px; }
+  .feature:last-child { border-radius: 0 0 16px 0; }
+  .feature-num {
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .feature h3 {
+    font-size: 16px; font-weight: 500; margin-bottom: 10px; color: var(--text);
+  }
+  .feature p { font-size: 14px; color: #666; line-height: 1.6; }
+
+  /* HOW */
+  .how {
+    background: var(--text); color: #fff;
+    padding: 100px 40px;
+  }
+  .how-inner { max-width: 860px; margin: 0 auto; }
+  .how .section-label { color: #2563eb; }
+  .how .section-title { color: #fff; margin-bottom: 56px; }
+  .how .section-title em { color: #2563eb; }
+  .steps {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
+  }
+  .step-num {
+    font-family: 'DM Mono', monospace; font-size: 36px; font-weight: 500;
+    color: #2563eb; margin-bottom: 16px; line-height: 1;
+  }
+  .step h3 { font-size: 16px; font-weight: 500; margin-bottom: 10px; color: #fff; }
+  .step p { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+  /* CTA FINAL */
+  .cta-section {
+    max-width: 860px; margin: 0 auto;
+    padding: 100px 40px;
+    text-align: center;
+  }
+  .cta-section .section-title { margin-bottom: 16px; }
+  .cta-sub { font-size: 16px; color: var(--muted); margin-bottom: 40px; }
+  .cta-pills {
+    display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 32px;
+  }
+  .cta-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+    padding: 7px 16px; border-radius: 20px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);
+  }
+  .footer-logo { text-decoration: none; color: var(--text); font-weight: 500; }
+  .footer-logo span { color: #2563eb; }
+
+  @media (max-width: 700px) {
+    .hero { grid-template-columns: 1fr; padding: 60px 24px 40px; }
+    .hero-card { display: none; }
+    .features-grid { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    nav { padding: 0 24px; }
+    .features, .cta-section { padding: 60px 24px; }
+    .how { padding: 60px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-logo">deal<span>zilla</span></a>
+  <a href="https://chrome.google.com/webstore" class="nav-cta">Instalar grátis →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">Extensão Chrome · Grátis</div>
+    <h1>Caça os preços.<br><em>Poupa a sério.</em></h1>
+    <p class="hero-sub">
+      Vigia qualquer produto em lojas portuguesas. Recebe um alerta quando o preço baixa — no browser ou no Telegram.
+    </p>
+    <div class="hero-actions">
+      <a href="https://chrome.google.com/webstore" class="btn-primary">
+        ↓ Instalar no Chrome
+      </a>
+      <a href="#como-funciona" class="btn-ghost">Ver como funciona →</a>
+    </div>
+  </div>
+
+  <div class="hero-card">
+    <div class="card-header">
+      <span class="card-store">Amazon.es</span>
+      <span class="card-badge">↓ BAIXOU</span>
+    </div>
+    <div class="card-name">Sony WH-1000XM5 Wireless Headphones</div>
+    <div class="card-prices">
+      <span class="card-price-now">€249</span>
+      <span class="card-price-was">€349</span>
+      <span class="card-drop">-29%</span>
+    </div>
+    <div class="card-bar-wrap"><div class="card-bar"></div></div>
+    <div class="card-score">
+      <span>Score de urgência</span>
+      <strong>87/100 — Compra agora</strong>
+    </div>
+    <div class="card-notify">
+      📱 Notificação enviada para o teu Telegram
+    </div>
+  </div>
+</section>
+
+<!-- STORES BAR -->
+<div class="stores-bar">
+  <span class="stores-label">Lojas suportadas</span>
+  <span class="store-pill">Zara</span>
+  <span class="store-pill">Decathlon</span>
+  <span class="store-pill">FNAC</span>
+  <span class="store-pill">Amazon</span>
+  <span class="store-pill">Worten</span>
+  <span class="store-pill">Continente</span>
+  <span class="store-pill">El Corte Inglés</span>
+  <span class="store-pill">Pingo Doce</span>
+  <span class="store-pill">+ qualquer outra</span>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-label">Funcionalidades</div>
+  <h2 class="section-title">Tudo o que precisas<br>para <em>nunca pagar a mais.</em></h2>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-num">01</div>
+      <h3>Score de urgência</h3>
+      <p>Algoritmo que analisa o histórico e diz se deves comprar agora ou esperar. Nunca mais adivinhes.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">02</div>
+      <h3>Alertas Telegram</h3>
+      <p>Recebe notificações no telemóvel mesmo com o browser fechado. Sem app, sem conta.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">03</div>
+      <h3>Histórico de preços</h3>
+      <p>Gráfico de evolução com todos os registos. Vê quando o preço esteve no mínimo.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">04</div>
+      <h3>Overlay na página</h3>
+      <p>Quando visitas uma página monitorizada, aparece um painel com o preço atual e qualidade.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">05</div>
+      <h3>Histórico comunitário</h3>
+      <p>Preços partilhados anonimamente entre utilizadores. Mais dados, melhores decisões.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-num">06</div>
+      <h3>Sem conta obrigatória</h3>
+      <p>Instala e usa em 30 segundos. Sem registo, sem email, sem subscrição.</p>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="como-funciona">
+  <div class="how-inner">
+    <div class="section-label">Como funciona</div>
+    <h2 class="section-title">3 passos para<br><em>começar a poupar.</em></h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <h3>Abre um produto</h3>
+        <p>Vai a qualquer loja online e abre a página do produto que queres vigiar.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <h3>Adiciona ao Dealzilla</h3>
+        <p>Clica no ícone da extensão. O preço e nome são preenchidos automaticamente.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <h3>Recebe o alerta</h3>
+        <p>Quando o preço baixar, recebes uma notificação no browser ou no Telegram.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-section">
+  <div class="section-label">Começa já</div>
+  <h2 class="section-title">Grátis.<br><em>Para sempre.</em></h2>
+  <p class="cta-sub">Sem subscrição. Sem conta. Instala e começa a poupar hoje.</p>
+  <a href="https://chrome.google.com/webstore" class="btn-primary" style="font-size:15px;padding:16px 36px;margin:0 auto">
+    ↓ Instalar o Dealzilla grátis
+  </a>
+  <div class="cta-pills">
+    <span class="cta-pill">✓ Chrome Extension</span>
+    <span class="cta-pill">✓ Sem registo</span>
+    <span class="cta-pill">✓ Alertas Telegram</span>
+    <span class="cta-pill">✓ 100% grátis</span>
+  </div>
+</section>
+
+<footer>
+  <a href="/" class="footer-logo">deal<span>zilla</span></a>
+  <span>© 2026 Dealzilla · Feito em Portugal · <a href="privacy.html" style="color:var(--muted)">Privacidade</a></span>
+</footer>
+
+</body>
+</html>
